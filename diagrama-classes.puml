@@ -1,0 +1,142 @@
+@startuml
+title Gerenciador de Ordem de Servicos - Diagrama de Classes
+
+class Main {
+  +main(args: String[]): void
+}
+
+class Cliente {
+  -id: int
+  -nome: String
+  -telefone: String
+  -email: String
+  +Cliente(id: int, nome: String, telefone: String, email: String)
+  +getId(): int
+  +getNome(): String
+  +getTelefone(): String
+  +getEmail(): String
+  +toString(): String
+}
+
+class Tecnico {
+  -id: int
+  -nome: String
+  -especialidade: String
+  +Tecnico(id: int, nome: String, especialidade: String)
+  +getId(): int
+  +getNome(): String
+  +getEspecialidade(): String
+  +toString(): String
+}
+
+class OrdemServico {
+  -id: int
+  -cliente: Cliente
+  -tecnico: Tecnico
+  -descricao: String
+  -status: StatusOrdemServico
+  -dataAbertura: LocalDateTime
+  +OrdemServico(id: int, cliente: Cliente, tecnico: Tecnico, descricao: String, status: StatusOrdemServico, dataAbertura: LocalDateTime)
+  +getId(): int
+  +getCliente(): Cliente
+  +getTecnico(): Tecnico
+  +getDescricao(): String
+  +getStatus(): StatusOrdemServico
+  +setStatus(status: StatusOrdemServico): void
+  +getDataAberturaFormatada(): String
+  +toString(): String
+}
+
+enum StatusOrdemServico {
+  ABERTA
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+  +getDescricao(): String
+}
+
+class ClienteService {
+  -clienteRepository: ClienteRepository
+  +cadastrarCliente(nome: String, telefone: String, email: String): Cliente
+  +listarClientes(): List<Cliente>
+  +buscarClientePorId(id: int): Optional<Cliente>
+}
+
+class TecnicoService {
+  -tecnicoRepository: TecnicoRepository
+  +cadastrarTecnico(nome: String, especialidade: String): Tecnico
+  +listarTecnicos(): List<Tecnico>
+  +buscarTecnicoPorId(id: int): Optional<Tecnico>
+}
+
+class OrdemServicoService {
+  -ordemServicoRepository: OrdemServicoRepository
+  -clienteService: ClienteService
+  -tecnicoService: TecnicoService
+  +abrirOrdemServico(clienteId: int, tecnicoId: int, descricao: String): OrdemServico
+  +listarOrdensServico(): List<OrdemServico>
+  +buscarOrdemServicoPorId(id: int): Optional<OrdemServico>
+  +alterarStatus(id: int, novoStatus: StatusOrdemServico): OrdemServico
+}
+
+class ClienteRepository {
+  -clientes: List<Cliente>
+  +listarTodos(): List<Cliente>
+  +buscarPorId(id: int): Optional<Cliente>
+  +proximoId(): int
+  +salvar(cliente: Cliente): void
+}
+
+class TecnicoRepository {
+  -tecnicos: List<Tecnico>
+  +listarTodos(): List<Tecnico>
+  +buscarPorId(id: int): Optional<Tecnico>
+  +proximoId(): int
+  +salvar(tecnico: Tecnico): void
+}
+
+class OrdemServicoRepository {
+  -clienteRepository: ClienteRepository
+  -tecnicoRepository: TecnicoRepository
+  -ordens: List<OrdemServico>
+  +listarTodos(): List<OrdemServico>
+  +buscarPorId(id: int): Optional<OrdemServico>
+  +proximoId(): int
+  +salvar(ordemServico: OrdemServico): void
+}
+
+class FileUtil {
+  +lerLinhas(caminhoArquivo: String): List<String>
+  +salvarLinhas(caminhoArquivo: String, linhas: List<String>): void
+  +juntarCampos(campos: String...): String
+  +separarCampos(linha: String): List<String>
+}
+
+class Menu {
+  -clienteService: ClienteService
+  -tecnicoService: TecnicoService
+  -ordemServicoService: OrdemServicoService
+  +exibir(): void
+}
+
+Main --> Menu
+Menu --> ClienteService
+Menu --> TecnicoService
+Menu --> OrdemServicoService
+
+ClienteService --> ClienteRepository
+TecnicoService --> TecnicoRepository
+OrdemServicoService --> OrdemServicoRepository
+OrdemServicoService --> ClienteService
+OrdemServicoService --> TecnicoService
+
+ClienteRepository --> FileUtil
+TecnicoRepository --> FileUtil
+OrdemServicoRepository --> FileUtil
+OrdemServicoRepository --> ClienteRepository
+OrdemServicoRepository --> TecnicoRepository
+
+OrdemServico "1" --> "1" Cliente
+OrdemServico "1" --> "1" Tecnico
+OrdemServico "1" --> "1" StatusOrdemServico
+@enduml

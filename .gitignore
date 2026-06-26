@@ -1,0 +1,6 @@
+out/
+*.class
+
+# Arquivos de dados gerados ao executar o sistema.
+data/*.txt
+!data/.gitkeep
